@@ -1,0 +1,16 @@
+{
+  "k": 2296,
+  "D": 19776,
+  "long_pairs": 5,
+  "budget": 5,
+  "pair_upper": 2.0004377611438273e-05,
+  "strict_pair_upper": 2.0004377611438273e-05,
+  "margin_minorant": 0.00010484757796227908,
+  "final_margin": 4.82568990508772e-06,
+  "first": 88,
+  "last": 19890,
+  "full_diameter": 19802,
+  "admissible": true,
+  "eta": 1.171075,
+  "seconds": 125.13226461410522
+}

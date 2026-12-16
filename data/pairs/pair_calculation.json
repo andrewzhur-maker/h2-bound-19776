@@ -1,0 +1,12 @@
+{
+  "pair_upper": 2.0004377611438273e-05,
+  "moment_upper": 4.204904818398239,
+  "numerator_lower": -0.020020928262739247,
+  "denominator_used": 0.0024333980442124824,
+  "nonzero_quartic_cells": 450,
+  "exploratory_unnormalized_extra_gain": 0.0,
+  "removed_upper": 0.0,
+  "J_lower": 8.537362116498164e-06,
+  "J_upper": 8.537362116498164e-06,
+  "seconds": 9.850147008895874
+}
