@@ -68,7 +68,9 @@ Requirements:
 - Kapila's bundle, extracted as in his repository: `certs/prime_gap_verified/prime_gap_boundary_bundle`;
 - about 2 GB of free disk space.
 
-Quick check on the stored data (seconds):
+Quick check on the stored data (seconds; the first line needs only the Python standard library):
+
+python3 scripts/check_stdlib.py
 ```bash
 python scripts/recheck.py data 2296
 python scripts/check_params.py data/m2_k2296.json data/m2_k2296.bands.json
