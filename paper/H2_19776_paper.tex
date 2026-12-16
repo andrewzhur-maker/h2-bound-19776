@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\newtheorem*{theoremD}{Theorem D}
+\newtheorem*{theoremE}{Theorem E}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\fillme}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\note}[1]{\textcolor{orange!80!black}{\textsf{[Note: #1]}}}
+\newcommand{\DHL}{\mathrm{DHL}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\kdef}{\kappa_{\mathrm{def}}}
+\newcommand{\ktrue}{\kappa_{\mathrm{true}}}
+\newcommand{\mtrue}{m_{\mathrm{true}}}
+\newcommand{\Kex}{K_{\mathrm{ex}}}
+
+\title{Three primes in bounded intervals:\\ a minorant band and $H_2\le 19\,776$}
+\author{Andrii Zhuravlov}
+\date{16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $H_2=\liminf_{n\to\infty}(p_{n+2}-p_n)$. We show $H_2\le 19\,776$, improving the bound $19\,844$ of the tail-restricted enlarged-support sieve with pair penalties. The new ingredient is a single band of Stadlmann's prime minorant, inserted between the prime-detection domain and the enlarged outer support through a signed Selberg inequality of the type introduced in the recent OpenAI preprint on short gaps. We adapt that inequality from $\DHL[k,2]$ to $\DHL[k,m+1]$ with pair penalties, prove the required distribution and exceptional-square estimates for tensor-product Selberg weights, and verify the resulting criterion at $k=2296$ with interval arithmetic. The argument depends on distribution estimates that are, at present, available only in unrefereed preprints; we state these dependencies explicitly.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}
+Write $p_n$ for the $n$th prime and $H_m=\liminf_{n\to\infty}(p_{n+m}-p_n)$. After Maynard \cite{maynard} and Tao proved $H_m<\infty$ for every $m$, Polymath~8b obtained $H_2\le 398\,130$ unconditionally \cite[Thm.~1.4]{polymath}. Lewulis \cite{lewulis} improved this to $H_2\le 31\,140$ using a product-of-reciprocals ansatz. Using triple dense divisibility and Stadlmann's level of distribution, a recent sequence of preprints \cite{kapila} reached $H_2\le 20\,370$ and then $H_2\le 19\,844$; the latter combines an enlarged sieve support restricted by a tail condition with a ``pair penalty'' that permits a few pairs of tuple entries to be farther apart than the target span. Niedbala Giraudin \cite{niedbala} obtained $H_2\le19\,284$, and Olivier \cite{olivier} $H_2\le19\,156$ and $H_2\le19\,136$, \emph{conditionally} on a distribution hypothesis for the sharp minorant of the recent $H_1\le182$ argument; that hypothesis has not been established as a theorem in the literature, whereas every input of the present note is a stated and proved (if unrefereed) theorem.
+
+\begin{theorem}\label{thm:main}
+Assume Theorems A--C of Section~\ref{sec:inputs}. Then $\DHL[2296,3]$ holds in the strengthened form of Theorem~\ref{thm:criterion}, and
+\[
+ H_2\le 19\,776 .
+\]
+\end{theorem}
+
+The improvement comes from the following observation. In the enlarged-support sieve the prime-detection term $J$ is restricted to inner roots of normalized size at most $\tau=1-\epsilon$, because the outer root may have size up to $\sigma=1+\epsilon$ and the level of distribution for primes is $\tfrac12+2\omega$. Stadlmann's minorant $\varrho\le\ind_{\mathbb P}$ \cite{stadlmann} has a slightly larger level $\tfrac12+2w_m$, $w_m>\omega$. The signed Selberg inequality of \cite[\S4.3]{shortgaps} allows one to harvest the band of inner sizes $(\tau,\tau_m]$, $\tau_m=2\rho_m/\rho-\sigma$, at the price of the (very small) deficit $\ktrue\le 1/50000$ of the minorant and of an exceptional-square term controlled by $\Kex=17/50$. For $k=2296$ this band is worth $\approx 10^{-4}$ in the normalized prime count, which pays for five long pairs.
+
+\paragraph{What is new here.}
+(i) The signed criterion is extended from $\DHL[k,2]$ to $\DHL[k,m+1]$ \emph{with pair penalties} (Theorem~\ref{thm:criterion}); (ii) the mixed prime--divisor asymptotic of \cite{kapila} is established for the minorant (Theorem~\ref{thm:mixed-rho}); (iii) the exceptional-square bound of \cite[Prop.~3.11]{shortgaps} is re-proved directly for tensor-product Selberg weights, with an independently checked constant (Proposition~\ref{prop:exceptional}, Lemma~\ref{lem:kex}); (iv) restricted-support bounds for the new band are proved (Section~\ref{sec:restriction}); (v) the criterion is certified numerically at $k=2296$ and a $2296$-tuple with exactly five pairs farther apart than $19\,776$ is exhibited.
+
+\paragraph{Dependencies.}
+Theorems A--C below are taken from \cite{shortgaps,stadlmann}. At the time of writing, these are unrefereed preprints; in particular Theorem~C relies on corrections to \cite[Lemmas~18--22]{stadlmann} made in \cite[\S A.6]{shortgaps}. The bound $19\,844$ of \cite{kapila} relies on Theorem~A; the present bound additionally relies on Theorems~B and~C. All other ingredients are either classical (Bombieri--Vinogradov, the Euler-product evaluation \cite[Lemma~4.1]{polymath}, Mertens' theorem), elementary (Lemma~\ref{lem:b-majorant}), or proved in \cite{kapila} from Theorem~A and classical inputs: the mixed prime--divisor asymptotic \cite[Thm.~2.8]{kapila}, the support-preserving approximation \cite[\S2.5]{kapila}, the support-loss bounds \cite[\S5]{kapila}, the cluster lemma \cite[Lemma~7.1]{kapila} and the pair majorant \cite[\S\S8--9]{kapila}.
+
+%======================================================================
+\section{Notation, the sieve set-up, and external inputs}\label{sec:inputs}
+\subsection{Notation}
+We follow \cite{kapila}. For a real, compactly supported $F\in L^2([0,\infty)^k)$ put
+\[
+ I(F)=\int F^2,\qquad M_iF(t_{-i})=\int_0^\infty F\dd t_i,\qquad
+ J_{i,S}(F)=\int_{\{\sum_{j\ne i}t_j\in S\}}(M_iF)^2\dd t_{-i}
+\]
+for a Borel set $S\subseteq[0,\infty)$, and $J_{i,a}=J_{i,[0,a]}$. Fix $\delta_s,\omega>0$ and
+\begin{equation}\label{eq:arith}
+ \rho=\tfrac14+\omega,\qquad 240\omega+80\delta_s<3,\qquad u_0<\delta_s/\rho,\qquad \kappa<(\tfrac14+\tfrac{\delta_s}{2})/\rho .
+\end{equation}
+Let $\sigma=1+\epsilon$, $\tau=1-\epsilon$ with $0\le\epsilon<1$ and $2\rho\sigma<1$, and
+\[
+ \cR=\cR_k(\sigma;u_0,\kappa)=\Bigl\{t\ge0:\ \sum_it_i\le\sigma,\ \ \tfrac32v+\sum_{t_i\ge v}t_i\le\kappa\ \ (u_0<v\le\max_it_i)\Bigr\}.
+\]
+$\cR$ is a down-set and is preserved by deleting coordinates. Let $\cH=(h_1,\dots,h_k)$ be admissible, $w=\log\log\log X$, $W=\prod_{p\le w}p$, $B=\frac{\varphi(W)}{W}\log X$, $\cN_X=B^{-k}X/W$, and fix $b_0\bmod W$ with $(b_0+h_j,W)=1$. For a smooth $f$ write $A_f(n)=\sum_{d_j\mid n+h_j}\prod_j\mu(d_j)f(\log_Xd_1,\dots,\log_Xd_k)$. $\cD^{(r)}(Y)$ denotes the strongly $r$-fold densely divisible integers \cite[Def.~2.1]{shortgaps}.
+
+For $F$ as above and $\tau\le\tau'$ define the three band quantities
+\begin{equation}\label{eq:bands}
+ J_{0,i}=J_{i,\tau}(F),\qquad J_{+,i}=J_{i,(\tau,\tau']}(F),\qquad E_{0,i}=J_{i,(\tau,\infty)}(F)=\|M_iF\|_2^2-J_{0,i}.
+\end{equation}
+
+\subsection{External inputs}
+Throughout, $a_*=0.40481$, $b_*=0.59519$, $c_*=0.33856$, $\xi_*=0.19038$, $\sigma_m=\tfrac12-a_*$ and $\xi_0=19037/100000<\xi_*$, as in \cite[(2.19), (3.26)]{shortgaps}.
+
+\begin{theoremA}[{\cite[Cor.~2.19, $r=3$]{shortgaps}; see \cite[Thm.~2.3]{kapila}}]
+If $240\omega+80\delta<3$, then for every fixed $A,\varepsilon>0$, every finite set of primes $I$ and every primitive class $a\bmod P_I$,
+\[
+ \sum_{\substack{q\le X^{1/2+2\omega-\varepsilon}\\ q\mid P_I,\ q\in\cD^{(3)}(X^{\delta})}}|\Delta(P\ind_{[X,2X)};a,q)|\ll X(\log X)^{-A}.
+\]
+\end{theoremA}
+
+\begin{theoremB}[{Stadlmann's minorant; \cite[(2.20)--(2.22), Prop.~2.21]{shortgaps}, \cite[Prop.~2]{stadlmann}}]
+There are functions $\varrho(\cdot;X)$ and $b(\cdot;X)=P-\varrho\ge0$ on $[X,2X)$, extended by $0$ outside, such that: $\varrho=1$ on primes; $b$ is supported on integers having exactly five prime factors counted with multiplicity, all exceeding $X^{\xi_*}$; $b\ll1$ pointwise; $b$ is an explicit finite sum of indicator functions of products $p_1\cdots p_5$ constrained by monomial inequalities in $\log_Xp_j$ \cite[(2.20)--(2.21)]{shortgaps}; and, with a constant $0\le\ktrue\le\kdef:=1/50000$ and $\mtrue=1-\ktrue$,
+\[
+ \sum_{X\le n<2X}\varrho(n;X)=(\mtrue+o(1))\frac{X}{\log X}.
+\]
+\end{theoremB}
+
+\begin{theoremC}[{\cite[Prop.~2.22]{shortgaps}}]
+Let $0<w<1/12$, $0<\delta<\tfrac14+w$ satisfy
+\begin{gather}
+ \tfrac14+7w+2\delta<c_*,\qquad \tfrac1{18}+\tfrac{28}{9}w+\tfrac29\delta<\tfrac{19}{200},\qquad \tfrac12+2w<b_*,\label{eq:224}\\
+ 72w+24\delta<1,\qquad 48w+16\delta+4\sigma_m<1,\qquad 64w+20\delta+2\sigma_m<1.\label{eq:214}
+\end{gather}
+Then the estimate of Theorem~A holds with $\varrho$ in place of $P$ and $w$ in place of $\omega$. Moreover $\sum_{q\le X^{1/2-\varepsilon}}\max_{(a,q)=1}|\Delta(\varrho;a,q)|\ll X(\log X)^{-A}$.
+\end{theoremC}
+
+\begin{lemma}[{Pointwise majorant \cite[Prop.~2.23]{shortgaps}}]\label{lem:b-majorant}
+For squarefree $n\in[X,2X)$ and large $X$,
+\[
+ 0\le b(n;X)\le\tfrac{12}{5}\,N_2(n),\qquad N_2(n):=\#\{p<q:\ pq\mid n,\ p,q\ge X^{\xi_*},\ pq<X^{a_*}\}.
+\]
+The support of $b$ contains $O(X^{1-\xi_*})$ non-squarefree integers.
+\end{lemma}
+This is an elementary consequence of the explicit form of $b$ in Theorem~B: rank the five prime factors of $n$, let $E$ be the set of rank pairs with product $<X^{a_*}$, and compare the ordering constraints of the two exceptional sums with $|E|$; see \cite[proof of Prop.~2.23]{shortgaps}. Non-squarefree $n$ in the support are divisible by $p^2$ with $p\ge X^{\xi_*}$.
+
+%======================================================================
+\section{Arithmetic lemmas at the minorant level}\label{sec:arith}
+
+\begin{lemma}[Tail supports force triply densely divisible moduli]\label{lem:lcm}
+Let $w>0$, $\delta>0$ and $0<c<1/4$. Let $s_j,t_j\ge0$ ($1\le j\le r$) satisfy
+\[
+ \sum_j(s_j+t_j)\le\tfrac12+2w-c,\qquad
+ \tfrac32u+\sum_{s_j\ge u}s_j\le\tfrac14+\tfrac\delta2-c\ \ (\delta<u\le\max s_j),
+\]
+and the same tail inequality for the $t_j$. If $d_j\le X^{s_j}$, $e_j\le X^{t_j}$ are squarefree with pairwise coprime coordinate lcm's, coprime to $W$, and $q=W[\prod d_j,\prod e_j]$, then for large $X$ either $q\le X^{1/2-c/2}$, or $q\le X^{1/2+2w-c/2}$ and $q\in\cD^{(3)}(X^\delta)$.
+\end{lemma}
+\begin{proof}
+This is \cite[Lemma~2.5]{kapila} with $\omega$ replaced by $w$. The proof there uses the level only through the total size bound $Q\le X^{1/2+2\omega-c}$; the key inequality $p^3\le X^{\delta-c}Q_{<p}$ is deduced from $Q>X^{1/2-c}$ and the tail bounds, which do not involve the level. The conclusion then follows from the prime-factor criterion \cite[Thm.~2]{sarajian}.
+\end{proof}
+
+\begin{theorem}[Mixed asymptotic for the minorant]\label{thm:mixed-rho}
+Let $w,\delta$ satisfy \eqref{eq:224}--\eqref{eq:214}. Let $i_0\in\{1,\dots,k\}$ and, for $j\ne i_0$, let $f_j,g_j$ be fixed smooth functions supported in $[0,s_j]$, $[0,t_j]$, where $(s_j),(t_j)$ satisfy the hypotheses of Lemma~\ref{lem:lcm} for some fixed $c>0$ and $\max_j\max(s_j,t_j)<\xi_*$. Then
+\[
+ \sum_{\substack{X\le n<2X\\ n\equiv b_0\,(W)}}\varrho(n+h_{i_0};X)\prod_{j\ne i_0}\lambda_{f_j}(n+h_j)\lambda_{g_j}(n+h_j)
+ =\cN_X\Bigl(\mtrue\prod_{j\ne i_0}\int_0^\infty f_j'g_j'+o(1)\Bigr),
+\]
+where $\lambda_f(m)=\sum_{d\mid m}\mu(d)f(\log_Xd)$. The statement extends by bilinearity to fixed finite tensor sums.
+\end{theorem}
+\begin{proof}
+We follow the proof of \cite[Thm.~2.8]{kapila} and indicate the three changes.
+
+\emph{Expansion.} Expanding the divisor sums, a non-zero term requires squarefree $d_j,e_j$ coprime to $W$ with pairwise coprime coordinate lcm's, and the congruence conditions on $n$ define a single residue class modulo $q=W[D,E]$, $D=\prod d_j$, $E=\prod e_j$, which is primitive in the variable $m=n+h_{i_0}$.
+
+\emph{Error terms.} Since $|\varrho|\le1+b\ll1$, the divisor-weight and CRT-averaging lemmas \cite[Lemmas~2.6--2.7]{kapila} apply verbatim with $\varrho$ in place of $P$: they use only the arbitrary logarithmic saving and the trivial bound $|\Delta(\varrho;a,q)|\ll X/q+1+X/\varphi(q)\ll X/\varphi(q)$. For $q\le X^{1/2-c/2}$ use the Bombieri--Vinogradov form in Theorem~C; for larger $q$, Lemma~\ref{lem:lcm} gives $q\in\cD^{(3)}(X^{\delta})$, $q\le X^{1/2+2w-c/2}$, and Theorem~C applies with the residue class fixed outside the modulus sum, exactly as Theorem~A is used in \cite{kapila}. The shift between $n\in[X,2X)$ and $m\in[X,2X)$ affects $O_\cH(1)$ values of $m$, and is negligible as there.
+
+\emph{Main term.} For every relevant $q$, all prime factors of $q$ are at most $X^{\max(s_j,t_j)}<X^{\xi_*}$ (those of $W$ are $\le w$). By Theorem~B, $\varrho(m;X)\ne0$ only if $m$ is prime or all prime factors of $m$ exceed $X^{\xi_*}$; in both cases $(m,q)=1$ for large $X$. Hence
+\[
+ \frac1{\varphi(q)}\sum_{\substack{X\le m<2X\\(m,q)=1}}\varrho(m;X)=\frac{1}{\varphi(q)}\sum_{X\le m<2X}\varrho(m;X)=\frac{(\mtrue+o(1))X}{\varphi(q)\log X},
+\]
+which replaces the prime number theorem in \cite{kapila}. The Euler-product evaluation \cite[Lemma~4.1]{polymath} is unchanged and yields the factor $\cN_X\prod_j\int f_j'g_j'$.
+\end{proof}
+
+\begin{lemma}[The constant $\Kex$]\label{lem:kex}
+Let $r_c=11/40$, split $[2\xi_*,a_*]$ into $1024$ intervals $(s_{j-1},s_j]$ of equal length, and put $z_j=\tfrac12(1-2r_c-s_j)-10^{-4}$. Then $0.0224<z_j<0.0346<\xi_*$, $s_j+2r_c+2z_j=1-\tfrac1{5000}$, and
+\[
+ \kappa_{\rm bin}:=\frac{12}{5}\sum_{j=1}^{1024}\frac{\mu_2((s_{j-1},s_j])}{z_j}\le 0.33614<\Kex:=\frac{17}{50},\qquad
+ \dd\mu_2(s)=\frac1s\log\frac{s-\xi_*}{\xi_*}\dd s .
+\]
+\end{lemma}
+\begin{proof}
+The density of $\mu_2$ is increasing on $[2\xi_*,a_*]$, so $\mu_2((s_{j-1},s_j])\le(s_j-s_{j-1})\,s_j^{-1}\log((s_j-\xi_*)/\xi_*)$. The resulting finite sum equals $0.336134\ldots$; the same right-endpoint sum is evaluated in exact rational arithmetic in \cite[(3.35)]{shortgaps} as $840334010068226419110401/(25\cdot10^{23})$. We recomputed it independently; Simpson's rule gives $\kappa_{\rm bin}\approx0.33584$. The slack to $17/50$ exceeds $1\%$.
+\end{proof}
+
+\begin{proposition}[Exceptional square for tensor weights]\label{prop:exceptional}
+Let $g$ be a fixed finite sum of products of smooth compactly supported functions of $k-1$ variables, with mixed derivative $H=(-1)^{k-1}\partial_1\cdots\partial_{k-1}g$, supported in $\{\sum_jt_j\le r\}$ with $r\le11/40$ and with every coordinate support contained in $[0,\xi_0']$, $\xi_0'<\xi_*$. For a coordinate $i$ let
+\[
+ C(n)=\sum_{d_j\mid n+h_j\ (j\ne i)}\ \prod_{j\ne i}\mu(d_j)\,g\bigl((\log_Xd_j)_{j\ne i}\bigr).
+\]
+Then
+\[
+ \sum_{\substack{X\le n<2X\\ n\equiv b_0\,(W)}}b(n+h_i;X)\,C(n)^2\le\cN_X\Bigl(\Kex\int H^2+o(1)\Bigr).
+\]
+The same holds, by bilinearity, for fixed finite linear combinations of such sums.
+\end{proposition}
+\begin{proof}
+We follow the proof of \cite[Prop.~3.11]{shortgaps}, but carry it out directly for the weights $C$, so that no change of normalization is needed. Fix $\varepsilon>0$ and a smooth $\psi:[0,\infty)\to\mathbb R$ with $\psi(0)=1$, $\psi=0$ on $[1,\infty)$ and $\int_0^1\psi'^2\le1+\varepsilon$ (a smoothing of $1-u$). For $Z=X^z$ put $L_Z(m)=\sum_{a\mid m,\,(a,W)=1}\mu(a)\psi(\log a/\log Z)$.
+
+\emph{Majorant.} If $b(n+h_i)>0$ and $n+h_i$ is squarefree, every prime factor of $n+h_i$ exceeds $X^{\xi_*}>Z_j=X^{z_j}$, so $L_{Z_j}(n+h_i)=\psi(0)=1$. By Lemma~\ref{lem:b-majorant}, distributing the pairs counted by $N_2$ into the bins of Lemma~\ref{lem:kex} according to $\log_X(pq)$,
+\[
+ b(n+h_i)C(n)^2\le\frac{12}{5}\sum_{j=1}^{1024}\ \sum_{(p,q)\in\cM_j}\ind_{pq\mid n+h_i}\,L_{Z_j}(n+h_i)^2\,C(n)^2,
+\]
+where $\cM_j$ is the set of prime pairs $p<q$ with $p,q\ge X^{\xi_*}$ and $\log_X(pq)\in(s_{j-1},s_j]$, $pq<X^{a_*}$. The right side is non-negative, so the inequality may be summed over $n$. Non-squarefree $n+h_i$ in the support of $b$ are $O(X^{1-\xi_*})$ in number and $C(n)\ll X^{o(1)}$, so they contribute $o(\cN_X)$.
+
+\emph{One pair.} Fix $j$ and $(p,q)\in\cM_j$. Expanding $L_{Z_j}^2C^2$ gives divisors $a,a'\mid n+h_i$ with $a,a'\le Z_j$, and $d_l,e_l\mid n+h_l$ ($l\ne i$). All their prime factors are $<X^{\xi_*}\le p<q$, so the conditions $pq\mid n+h_i$, $[a,a']\mid n+h_i$ and $[d_l,e_l]\mid n+h_l$ are compatible only if the $k$ coordinate lcm's are pairwise coprime and coprime to $W$; they then define one class modulo $W\,pq\,[a,a']\prod_l[d_l,e_l]\le X^{s_j+2z_j+2r+o(1)}$. Counting $n\in[X,2X)$ in this class gives
+\[
+ \frac{X}{W\,pq}\sum^{*}\frac{\mu(a)\mu(a')\psi(\cdot)\psi(\cdot)}{[a,a']}\prod_{l\ne i}\frac{\mu(d_l)\mu(e_l)\,g(\cdot)g(\cdot)}{[d_l,e_l]}+O\bigl(X^{2z_j+2r+o(1)}\bigr),
+\]
+where $\sum^*$ has the coprimality conditions just described. By the Euler-product evaluation \cite[Lemma~4.1]{polymath} (in the version with $[d,e]$ in place of $\varphi([d,e])$, cf.\ \cite[(2.7)]{kapila}), applied in $k$ coordinates with the one-variable function $u\mapsto\psi(u/z_j)$ in coordinate $i$, the sum equals $B^{-k}\bigl(z_j^{-1}\int_0^1\psi'^2\cdot\int H^2+o(1)\bigr)$, uniformly in $(p,q)$ because the sum does not depend on $(p,q)$. Hence the contribution of $(p,q)$ is $\cN_X(pq)^{-1}\bigl(z_j^{-1}\int\psi'^2\int H^2+o(1)\bigr)+O(X^{2z_j+2r+o(1)})$.
+
+\emph{Summation.} Since $pq\le X^{s_j}$, the error terms sum to $O(X^{s_j+2z_j+2r+o(1)})=O(X^{1-1/5000+o(1)})=o(\cN_X)$. By Mertens' theorem, $\sum_{(p,q)\in\cM_j}(pq)^{-1}\to\mu_2((s_{j-1},s_j])$, with $\mu_2$ as in Lemma~\ref{lem:kex} (integrate $\dd u\,\dd v/(uv)$ over $\xi_*\le u<v$, $u+v=s$). Altogether
+\[
+ \sum_n b(n+h_i)C(n)^2\le\cN_X\Bigl((1+\varepsilon)\,\kappa_{\rm bin}\int H^2+o(1)\Bigr),
+\]
+and $(1+\varepsilon)\kappa_{\rm bin}<17/50$ for $\varepsilon<0.01$ by Lemma~\ref{lem:kex}.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:exceptional} uses no distribution estimate: it is an upper bound by ordinary counting. This matters because for the outer-radius sums to which we apply it (radius $\approx0.2639$) the prime-weighted sum $\sum P(n+h_i)C^2$ lies outside every known distribution range.
+\end{remark}
+
+%======================================================================
+\section{The signed criterion with pair penalties}\label{sec:criterion}
+
+For an ordered admissible tuple and $D>0$ let $B_D(\cH)=\#\{i<j:\ h_j-h_i>D\}$.
+
+\begin{theorem}\label{thm:criterion}
+Let $k\ge2$, $m\ge1$, and let $\omega,\delta_s,u_0,\kappa,\sigma,\tau$ be as in \eqref{eq:arith}. Let $w\ge\omega$ be such that $(w,\delta_s)$ satisfies \eqref{eq:224}--\eqref{eq:214}, and put $\rho_w=\tfrac14+w$. Let $\tau\le\tau'\le1$ with $\sigma+\tau'\le2\rho_w/\rho$, and assume $\rho\sigma<11/40$. Let $F\ne0$ be real, symmetric, supported in $\cR\cap[0,T]^k$ with $\rho T<\xi_0$. Define, with the band quantities \eqref{eq:bands},
+\[
+ \Lambda(F)=\frac{\rho}{I(F)}\sum_{i=1}^k\Bigl[J_{0,i}+\bigl(m_0\sqrt{J_{+,i}}-\sqrt{\kdef\Kex E_{0,i}}\bigr)_+^2\Bigr],\qquad m_0=1-\kdef .
+\]
+Let $\cH$ be an admissible $k$-tuple, $D>0$, and let $C_{\rm pair}\ge0$ be an upper bound, valid for $F$, for the normalized prime-pair sum of each long pair given by the trace-preserving pair majorant \cite[\S\S8--9]{kapila}. If
+\[
+ \Lambda(F)-m-B_D(\cH)\,C_{\rm pair}>0,
+\]
+then there are infinitely many $n$ such that some interval of length $D$ contains at least $m+1$ of the numbers $n+h_1,\dots,n+h_k$ that are prime. In particular $H_m\le D$.
+\end{theorem}
+
+\begin{lemma}[{Cluster lemma \cite[Lemma~7.1]{kapila}}]\label{lem:cluster}
+For a fixed translate, let $N$ be the number of prime entries and $Y_D$ the number of pairs of prime entries more than $D$ apart. If no interval of length $D$ contains $m+1$ prime entries, then $N-m\le Y_D$.
+\end{lemma}
+
+\begin{lemma}\label{lem:signed}
+For real $A,B_0,C$, $P,b\ge0$, $\varrho=P-b$, $D=A-B_0$ and $\eta>0$,
+\[
+ PA^2\ \ge\ P(2AB_0-B_0^2)+2\varrho DC-PC^2-\eta bD^2-\eta^{-1}bC^2 .
+\]
+\end{lemma}
+\begin{proof}
+The difference of the two sides equals $P(D-C)^2+\eta^{-1}b(\eta D+C)^2\ge0$; expand using $PA^2-P(2AB_0-B_0^2)=PD^2$ and $\varrho=P-b$. (This is \cite[(4.22)]{shortgaps}.)
+\end{proof}
+
+\begin{lemma}\label{lem:opt}
+For $u,v\ge0$, $0<\mu\le1$, $\kappa'=1-\mu$:
+$\displaystyle\sup_{\eta>0,\ s\in\mathbb R}\Bigl(2\mu su-s^2u-\frac{\kappa'}{\eta}s^2u-\eta v\Bigr)\ \ge\ \bigl(\mu\sqrt u-\sqrt{\kappa' v}\bigr)_+^2$.
+\end{lemma}
+\begin{proof}
+For fixed $\eta$ the maximum over $s$ is $\mu^2u\,\eta/(\eta+\kappa')$, attained at $s=\mu\eta/(\eta+\kappa')$. If $\mu\sqrt u>\sqrt{\kappa'v}$ choose $\eta+\kappa'=\mu\sqrt{\kappa'u/v}$ (positive); then $\mu^2u\,\eta/(\eta+\kappa')-\eta v=(\mu\sqrt u-\sqrt{\kappa'v})^2$. Otherwise take $s=0$ and let $\eta\to0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+\emph{Step 1: scaling and approximation.} Fix $\lambda\in(0,\rho)$ and put $G(t)=F(t/\lambda)$. All quantities in $\Lambda$ are homogeneous: the bracket scales by $\lambda^{k+1}$ and $I$ by $\lambda^k$ when $F$ is replaced by $G$ and $(\tau,\tau')$ by $(\lambda\tau,\lambda\tau')$. Let $\chi_0,\chi_+$ be smooth approximations of $\ind_{[0,\lambda\tau]}$ and $\ind_{(\lambda\tau,\lambda\tau']}$ evaluated at $\sum_{j\ne i}t_j$, and set $K_{0,i}=\chi_0M_iG$, $K_{+,i}=s\,\chi_+M_iG$ with a real parameter $s$. By the support-preserving approximation of \cite[\S2.5]{kapila}, choose fixed finite tensor approximants $G_*,K_{0,i,*},K_{+,i,*}$ and their primitives $f,b_{0,i},c_i$ such that, with a common $c>0$: all tail inequalities hold with threshold $\tfrac14+\tfrac{\delta_s}2-c$;
+\[
+ 2\,\mathrm{rad}(f)<1,\quad \mathrm{rad}(f)+\mathrm{rad}(b_{0,i})<2\rho,\quad \mathrm{rad}(f)+\mathrm{rad}(c_i)<2\rho_w,
+\]
+\[
+ \mathrm{rad}(b_{0,i})+\mathrm{rad}(c_i),\ 2\,\mathrm{rad}(c_i),\ 2\,\mathrm{rad}(b_{0,i})<2\rho\le2\rho_w;
+\]
+the outer radius is $<11/40$ and every coordinate support is $<\xi_0$. These follow from $2\lambda\sigma<1$, $\lambda(\sigma+\tau)=2\lambda<2\rho$, $\lambda(\sigma+\tau')\le2\lambda\rho_w/\rho<2\rho_w$, $2\lambda\tau'\le2\lambda<2\rho$, $\lambda\sigma<\rho\sigma<11/40$ and $\lambda T<\rho T<\xi_0$ after small box enlargements.
+
+\emph{Step 2: pointwise inequality.} Let $A=A_f$, $B_0=B_{0,i}$, $C=C_i$ be the Selberg sums of $f$, $b_{0,i}$, $c_i$ (the latter two omit coordinate $i$), and apply Lemma~\ref{lem:signed} with $P=P(n+h_i)$, $\varrho=\varrho(n+h_i;X)$, $b=b(n+h_i;X)$. On the support of $P(n+h_i)$, $\varrho(n+h_i)$ and $b(n+h_i)$, every non-zero term of $A$ has $d_i=1$: the coordinate supports are $<\xi_0<\xi_*$ and $n+h_i$ is either a prime $\asymp X$ or has all prime factors $>X^{\xi_*}$. Thus $A$ may be replaced by its trace on $t_i=0$ in every term.
+
+\emph{Step 3: asymptotics.} Summing over $X\le n<2X$, $n\equiv b_0\ (W)$, and dividing by $\cN_X$:
+\begin{align*}
+ \textstyle\sum P(2AB_0-B_0^2)&\to 2\langle M_iG_*,K_{0,i,*}\rangle-\|K_{0,i,*}\|^2 &&\text{\cite[Thm.~2.8]{kapila}},\\
+ \textstyle\sum 2\varrho\,DC&\to 2\mtrue\langle M_iG_*-K_{0,i,*},K_{+,i,*}\rangle &&\text{Thm.~\ref{thm:mixed-rho}},\\
+ \textstyle\sum PC^2&\to\|K_{+,i,*}\|^2,\qquad \textstyle\sum\varrho C^2\to\mtrue\|K_{+,i,*}\|^2 &&\text{\cite[Thm.~2.8]{kapila}, Thm.~\ref{thm:mixed-rho}},\\
+ \limsup\textstyle\sum bD^2&\le\Kex\|M_iG_*-K_{0,i,*}\|^2 &&\text{Prop.~\ref{prop:exceptional}},\\
+ \textstyle\sum A^2&\to I(G_*) &&\text{\cite[(2.8)]{kapila}}.
+\end{align*}
+Since $b=P-\varrho$ pointwise, $\sum bC^2\to\ktrue\|K_{+,i,*}\|^2$. Every modulus that occurs is covered by the stated radius conditions: outer--$L_0$ and $L_0$--$L_0$ for $P$; outer--$L_+$ and $L_0$--$L_+$ for $\varrho$; $L_+$--$L_+$ for both.
+
+\emph{Step 4: limits of the profiles.} Let the approximations and cutoffs tend to their targets (all choices are made before $X\to\infty$). Then $2\langle M_iG,K_{0,i}\rangle-\|K_{0,i}\|^2\to J_{0,i}(G)$, $\langle M_iG-K_{0,i},K_{+,i}\rangle\to sJ_{+,i}(G)$, $\|K_{+,i}\|^2\to s^2J_{+,i}(G)$ and $\|M_iG-K_{0,i}\|^2\to E_{0,i}(G)$. Hence, for every fixed $\varepsilon_0>0$ and suitable fixed choices,
+\[
+ \liminf_{X\to\infty}\frac{\sum_n A(n)^2P(n+h_i)}{\cN_X}\ge J_{0,i}(G)+2\mtrue sJ_{+,i}-s^2J_{+,i}-\frac{\ktrue}{\eta}s^2J_{+,i}-\eta\Kex E_{0,i}-\varepsilon_0 .
+\]
+By Lemma~\ref{lem:opt} with $\mu=\mtrue$, the supremum over $s,\eta$ is at least $J_{0,i}(G)+(\mtrue\sqrt{J_{+,i}}-\sqrt{\ktrue\Kex E_{0,i}})_+^2$, which is at least the same expression with $(m_0,\kdef)$, since $\mtrue\ge m_0$ and $\ktrue\le\kdef$.
+
+\emph{Step 5: pair penalty and conclusion.} The weights $A_f(n)^2$ are exactly those of \cite[Thm.~3.1]{kapila} for $G$; the profiles $b_{0,i},c_i$ only enter the evaluation of $\sum A^2P$. Hence the pair majorant of \cite[\S\S8--9]{kapila}, which is a statement about these weights, gives $\sum_nA(n)^2P(n+h_i)P(n+h_j)\le(C_{\rm pair}+o(1))\cN_XI(G_*)$ for each long pair, after choosing the approximation fine enough. Summing over $i$, dividing by $\sum A^2$, using homogeneity and letting $\lambda\to\rho$,
+\[
+ \liminf_{X\to\infty}\frac{\sum_nA(n)^2\bigl(\sum_iP(n+h_i)-m-\sum_{h_j-h_i>D}P(n+h_i)P(n+h_j)\bigr)}{\sum_nA(n)^2}\ \ge\ \Lambda(F)-m-B_D C_{\rm pair}-\varepsilon_1
+\]
+with $\varepsilon_1$ arbitrarily small. If the right side is positive, then for all large $X$ some $n\in[X,2X)$ has $N-m-Y_D>0$ in the notation of Lemma~\ref{lem:cluster}, so some interval of length $D$ contains $m+1$ primes among $n+h_1,\dots,n+h_k$. As $X\to\infty$ this happens infinitely often.
+\end{proof}
+
+\begin{remark}
+For symmetric $F$ all summands in $\Lambda$ coincide, so with totals $J_0=\sum_iJ_{0,i}$ etc.\ the bracket equals $J_0+(m_0\sqrt{J_+}-\sqrt{\kdef\Kex E_0})_+^2$. Using $(a-p)_+^2\ge a^2-2pa$ for $a,p\ge0$,
+\begin{equation}\label{eq:linearised}
+ \Lambda(F)\ \ge\ \frac{\rho}{I(F)}\Bigl[J_0+J_+-\kdef(2-\kdef)J_+-2m_0\sqrt{\kdef\Kex E_0}\,\sqrt{J_+}\Bigr].
+\end{equation}
+The right side is increasing in $J_0+J_+$ and decreasing in $J_+$ and $E_0$ separately, so it may be evaluated with a lower bound for $J_0+J_+$ and upper bounds for $J_+$ and $E_0$. If the bracket is positive, replacing $I(F)$ by an upper bound is also legitimate.
+\end{remark}
+
+%======================================================================
+\section{Restricted supports}\label{sec:restriction}
+The trial is $F=F_0\ind_\cR$, where $F_0$ is an explicit function supported in $\{\sum t_i\le\sigma\}\cap[0,T]^k$ whose quotients are computed numerically. Write $\mathrm{bad}=\int F_0^2\ind_{\cR^c}$.
+
+\begin{lemma}[{\cite[\S5]{kapila}}]\label{lem:loss}
+For every inner cap $a\le\sigma$, $\sum_iJ_{i,a}(F)\ge\sum_iJ_{i,a}(F_0)-L(a)$, where $L(a)$ is the finite-bin loss bound of \cite[\S5.3]{kapila} with $A=a$. The bound $L(a)$ is non-decreasing in $a$.
+\end{lemma}
+\begin{proof}
+The first statement is \cite[(5.2), \S5.3]{kapila}, whose derivation is uniform in the inner cap $A$. Monotonicity holds because $a$ enters only through the arguments $b_t,b_-,b_+$ of the probabilities $P_N(r,b;w)$, which are non-decreasing in $b$, and the bins themselves do not depend on $a$.
+\end{proof}
+
+\begin{lemma}\label{lem:upper}
+Let $S\subseteq(\tau,\infty)$. Then
+\[
+ \Bigl(\sum_iJ_{i,S}(F)\Bigr)^{1/2}\le\Bigl(\sum_iJ_{i,S}(F_0)\Bigr)^{1/2}+\bigl(2\epsilon k\,\mathrm{bad}\bigr)^{1/2}.
+\]
+\end{lemma}
+\begin{proof}
+Write $M_iF=M_iF_0-\Delta_i$ with $\Delta_i=M_i(F_0\ind_{\cR^c})$. If $\sum_{j\ne i}t_j>\tau$, the fibre of the support of $F_0$ in the variable $t_i$ has length at most $\sigma-\tau=2\epsilon$, so by Cauchy--Schwarz $\Delta_i^2\le2\epsilon\int F_0^2\ind_{\cR^c}\dd t_i$. Integrating over $t_{-i}$ and summing over $i$ gives $\sum_i\|\ind_S\Delta_i\|^2\le2\epsilon k\,\mathrm{bad}$. Minkowski's inequality in $\bigoplus_iL^2$ concludes.
+\end{proof}
+
+Consequently, with all quantities divided by $I(F_0)$ and $X:=2\epsilon k\,\mathrm{bad}/I(F_0)$,
+\[
+ J_0+J_+\ \ge\ Q_0^-+Q_+^--L(\tau'),\qquad J_+\le\bigl(\sqrt{Q_+^+}+\sqrt X\bigr)^2,\qquad E_0\le\bigl(\sqrt{E_0^+}+\sqrt X\bigr)^2,
+\]
+where $Q_0^\pm,Q_+^\pm,E_0^\pm$ enclose the corresponding quotients for $F_0$. Since $I(F)\le I(F_0)$, the right side of \eqref{eq:linearised}, computed in units of $I(F_0)$, is a lower bound for $\Lambda(F)$ as soon as it is positive. The removed mass is bounded by $\mathrm{bad}\le C^2p_{\rm bad}$ with the amplitude bound $C$ and the inadmissibility probability of \cite[\S5.1, \S5.4]{kapila}; $p_{\rm bad}$ is evaluated for the smaller tail threshold $\kappa-10^{-4}$, whose complement contains that of $\cR$, so it is an upper bound.
+
+%======================================================================
+\section{The numerical certificate at $k=2296$}\label{sec:numerics}
+\subsection{Parameters and trial}
+We use the $H_2$ trial of \cite{kapila} (file \texttt{continued/m2\_fine.json}: a degree-$\le4$ symmetric polynomial in power sums on $600$ radial cells times $\prod_ig(t_i)$, $g(t)=(1/(c+b_kt)+a_g)\ind_{[0,T]}$), with $k=2296$ and $\beta$ rescaled by $\log2296/\log2305$ so that the coordinate cap $T=\beta/\log k$ is unchanged. The parameters are
+\begin{center}\begin{tabular}{ll}\toprule
+$\omega=0.012488332333\ldots$, $\delta_s=3.5\cdot10^{-5}$ & $240\omega+80\delta_s=2.99999976<3$\\
+$\epsilon=0.0054664611816\ldots$ & $\rho\sigma=0.26392<11/40$\\
+$w_m=0.0126393749873606$ & tightest: $64w_m+20\delta_s+2\sigma_m<1$ (slack $8.1\cdot10^{-10}$)\\
+$\tau'\le\tau_m=2\rho_{w_m}/\rho-\sigma=0.9956844$ & $\tau'$ a grid point, $\tau'\le1$\\
+$T=0.380868$, $\rho T=0.099973<\xi_0$ & $\kappa=(\tfrac14+\tfrac{\delta_s}2)/\rho-10^{-8}$, $u_0=0.999\,\delta_s/\rho$\\\bottomrule
+\end{tabular}\end{center}
+All conditions of Theorem~\ref{thm:criterion} and of Theorem~C are verified in exact rational arithmetic; the other two constraints in \eqref{eq:224} hold with slack $1.4\cdot10^{-5}$ and $1.1\cdot10^{-4}$, and $2\rho\tau'\le0.52272<2\rho=0.52498$.
+
+\subsection{Enclosures}
+The band quotients are enclosed with the positive weighted Fourier inversion of \cite[\S\S6.1--6.4]{kapila} (256-bit ball arithmetic, python-flint), splitting the numerator at the grid points $\tau$ and $\tau'$.
+\begin{center}\begin{tabular}{lr}\toprule
+Quantity (units of $I(F_0)$) & Enclosure\\\midrule
+$Q_0^-$ (band $[0,\tau]$) & $7.616174770962166$\\
+$Q_+^-$, $Q_+^+$ (band $(\tau,\tau']$) & $0.003776831318638$, $0.003778102385457$\\
+$E_0^+$ (band $(\tau,\sigma]$) & $0.018665868583665$\\
+amplitude $C$ & $2.2072006908045436$\\
+removed mass $\mathrm{bad}$ (absolute) & $1.3305475\cdot10^{-7}$\\
+$L(\tau')$ & $7.6456154047\cdot10^{-5}$\\
+$X=2\epsilon k\,\mathrm{bad}/I(F_0)^-$ & $1.3724661627\cdot10^{-3}$\\
+$J_+$, $E_0$ upper bounds for $F$ (Lemma~\ref{lem:upper}) & $0.0097048$, $0.0301612$\\
+lower bound for $\Lambda(F)-2$ via \eqref{eq:linearised} & $1.0479686512\cdot10^{-4}$\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Pair bound}
+The four-moment pair majorant of \cite[\S9]{kapila} was re-evaluated for $k=2296$: the ten tagged power-sum distribution functions ($86$ moment keys, $1217$ Fourier frequencies, Fourier tail $<10^{-51}$ and aliasing error $<2\cdot10^{-26}$, both absorbed into the enclosures as in \cite[\S6]{kapila}) were recomputed from scratch, the norms were taken from our quotient enclosure, and the removed mass from the line above. The auxiliary parameters $\eta=46843/40000$, the intercept and the quartic nodes were reused from \cite{kapila}; the majorant is valid for every such choice. The result is
+\[
+ C_{\rm pair}\le 2.0004377611\cdot10^{-5}
+\]
+(the same value is obtained with the strict variant $\lambda=\rho-2^{-60}$).
+
+\subsection{The tuple}
+Sieving $[-10^6,10^6]$ by the residue witnesses of \cite{kapila} and choosing the best window of $2296$ consecutive survivors with at most five long pairs gives a tuple $\cH$ with $h_1=88$, $h_{2296}=19\,890$, and exactly $B_{19776}(\cH)=5$ pairs at distance $>19\,776$. Admissibility is certified by an explicit missing residue for every prime $p\le2296$.
+
+\subsection{Conclusion}
+\[
+ \Lambda(F)-2-5\,C_{\rm pair}\ \ge\ 4.7749\cdot10^{-6}\ >0 .
+\]
+Theorem~\ref{thm:criterion} with $m=2$, $D=19\,776$ gives Theorem~\ref{thm:main}.
+
+%======================================================================
+\section{Reproducibility and status of verification}
+The computations run on top of the published code base of \cite{kapila}. The new scripts are: \texttt{run\_bands.py} (band enclosures $Q_0^\pm,Q_+^\pm,E_0^+$), \texttt{final\_minorant.py} (restriction losses $L(\tau)$, $L(\tau')$, removed mass and $X$), \texttt{pairs\_k2296.py} (fresh tagged power-sum distribution functions at $k=2296$, the four-moment pair bound, the tuple selection with admissibility and long-pair checks) and \texttt{recheck.py} (the final inequality of \S\ref{sec:numerics} in 256-bit ball arithmetic, with all stored floating-point bounds rounded outward by one unit in the last place). Together with the certificate files (trial, quotient and band enclosures, amplitude bound, pair calculation, the $2296$-tuple and its five long pairs) they are available from the author and will be deposited in a public repository.
+
+The following checks were carried out.
+\begin{itemize}
+\item All parameter inequalities (\eqref{eq:arith}, \eqref{eq:224}, \eqref{eq:214} and the radius conditions of Theorem~\ref{thm:criterion}) in exact rational arithmetic.
+\item Reproduction of the published $k=2305$ quotient enclosure of \cite{kapila} with the same code before any modification; the band enclosures at $k=2295,2296,2297$ (margins $-6.8\cdot10^{-6}$, $+1.05\cdot10^{-4}$, $+2.2\cdot10^{-4}$ before pair penalties), showing the expected monotone behaviour in $k$.
+\item A second, clean run at $k=2296$ from freshly generated trial files reproducing the minorant margin.
+\item The removed mass recomputed inside the pair calculation agrees with the value used in the minorant certificate to $16$ significant digits.
+\item The pair bound at $k=2296$, $2.00044\cdot10^{-5}$, is consistent with the published value $1.98693\cdot10^{-5}$ at $k=2305$.
+\item The constant $\Kex$ was recomputed independently (Lemma~\ref{lem:kex}).
+\item Admissibility of the tuple was checked by an explicit missing residue for every prime $p\le2296$; the five long pairs were enumerated exhaustively.
+\end{itemize}
+The numerical evaluation uses python-flint ball arithmetic in place of the MPFR backend of \cite{kapila}; both are rigorous enclosure libraries. The result has not yet been independently re-implemented by a third party.
+
+\paragraph{Use of AI tools.} This note was produced with substantial assistance from an AI system (Claude, Anthropic). The AI system wrote the new scripts, ran and re-checked the interval-arithmetic computations, and drafted the text, including the adaptation of the signed Selberg inequality of \cite{shortgaps} to $\DHL[k,m+1]$ with pair penalties (Theorem~\ref{thm:criterion}) and the proofs of Theorem~\ref{thm:mixed-rho} and Proposition~\ref{prop:exceptional}. These proofs have been checked line by line against \cite{shortgaps} and \cite{kapila}, but only by AI; they have not yet been checked by an independent human expert. The numerical certificate can be re-verified with the published scripts. Readers are asked to treat the result accordingly and to report any error to the author.
+
+%======================================================================
+\begin{thebibliography}{9}
+\bibitem{kapila}
+A.~Kapila, \emph{Finite prime gaps from weighted Selberg sieves and pair penalties}, hexagon:2610.00419v2 (6 November 2026), with computational certificates, \url{https://github.com/a-kapila/maths-proofs}. Theorem, section and equation numbers refer to this version.
+
+\bibitem{lewulis}
+P.~Lewulis, \emph{Clusters of primes revisited}, preprint, \url{https://arxiv.org/abs/2610.41113}.
+
+\bibitem{maynard}
+J.~Maynard, \emph{Small gaps between primes}, Ann. of Math. (2) \textbf{181} (2015), 383--413.
+
+\bibitem{shortgaps}
+OpenAI, \emph{Improved short gaps between primes}, preprint, 30 August 2026, \url{https://cdn.openai.com/pdf/51126fac-1b68-4128-9666-c908bcc16033/short_gaps.pdf}.
+
+\bibitem{niedbala}
+D.~Niedbala Giraudin, \emph{A conditional bound $H_2\le19\,284$ from the sharp minorant of the $182$ argument}, hexagon:2611.00988v1 (23 November 2026).
+
+\bibitem{olivier}
+A.~Olivier, \emph{Improved conditional bounds $H_2\le19\,156$ and $H_2\le19\,136$}, hexagon:2612.01767v1 (14 December 2026).
+
+\bibitem{polymath}
+D.~H.~J. Polymath, \emph{Variants of the Selberg sieve, and bounded intervals containing many primes}, Res. Math. Sci. \textbf{1} (2014), Art.~12, \url{https://arxiv.org/abs/1407.4897}.
+
+\bibitem{sarajian}
+G.~Sarajian and A.~Weingartner, \emph{An extension of smooth numbers: multiple dense divisibility}, preprint, \url{https://arxiv.org/abs/2504.02699}.
+
+\bibitem{stadlmann}
+J.~Stadlmann, \emph{On primes in arithmetic progressions and bounded gaps between many primes}, preprint, \url{https://arxiv.org/abs/2309.00425}.
+\end{thebibliography}
+\end{document}
